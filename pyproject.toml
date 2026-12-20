@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "citrel-reader"
+version = "0.1.0"
+description = "Read any public web page, PDF or JavaScript app as clean markdown for AI agents and RAG. No key needed to start. LangChain, LlamaIndex and Haystack adapters."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "Citrel", email = "reachout@citrel.ai" }]
+keywords = ["url to markdown", "web reader", "rag", "langchain", "llamaindex", "haystack", "pdf to markdown", "ai agents", "web scraping"]
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Internet :: WWW/HTTP", "Topic :: Text Processing :: Markup :: Markdown"]
+dependencies = ["requests>=2.28"]
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.3"]
+llamaindex = ["llama-index-core>=0.12"]
+haystack = ["haystack-ai>=2.0"]
+
+[project.urls]
+Homepage = "https://reader.citrel.ai"
+Documentation = "https://reader.citrel.ai/docs"
+Source = "https://github.com/guptaprakhariitr/citrel-reader-python"
