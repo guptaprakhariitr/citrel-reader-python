@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "citrel-reader"
-version = "0.1.0"
+version = "0.1.1"
 description = "Read any public web page, PDF or JavaScript app as clean markdown for AI agents and RAG. No key needed to start. LangChain, LlamaIndex and Haystack adapters."
 readme = "README.md"
 license = "MIT"

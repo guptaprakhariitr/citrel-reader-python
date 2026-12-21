@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 import requests
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["Client", "Page", "CitrelError", "FreeLimitReached", "OutOfCredits", "RateLimited"]
 
 DEFAULT_BASE = "https://reader.citrel.ai"
@@ -37,7 +37,7 @@ class CitrelError(Exception):
 
 
 class FreeLimitReached(CitrelError):
-    """Today's free reads without a key are used up on this network. Get a key: ``Client.signup()``."""
+    """Free reads without a key are paused for now (daily limit or high demand). Get a key: ``Client.signup()``."""
 
 
 class OutOfCredits(CitrelError):
@@ -134,7 +134,7 @@ class Client:
         r = self.session.get(f"{self.base_url}/r", params=q, timeout=self.timeout)
         body = _json(r)
         if r.status_code == 429 and (body.get("error") or {}).get("code") == "keyless_limit":
-            raise FreeLimitReached("Today's free reads without a key are used up on this network. Call Client.signup() to get a key with a free trial.", body, 429)
+            raise FreeLimitReached(((body.get('error') or {}).get('message') or 'Free reads without a key are paused for now.') + ' Call Client.signup() to get a key with a free trial.', body, 429)
         _raise_for(r, body)
         return Page.from_json(url, body)
 
