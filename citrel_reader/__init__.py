@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 import requests
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __all__ = ["Client", "Page", "CitrelError", "FreeLimitReached", "OutOfCredits", "RateLimited"]
 
 DEFAULT_BASE = "https://reader.citrel.ai"
@@ -76,6 +76,7 @@ class Page:
     error: Optional[dict] = None
     note: Optional[str] = None
     raw: dict = field(default_factory=dict, repr=False)
+    passages: Optional[list] = None
 
     @classmethod
     def from_json(cls, url: str, d: dict) -> "Page":
@@ -83,7 +84,7 @@ class Page:
                    mode=d.get("mode"), final_url=d.get("finalUrl"), total_chars=d.get("total_chars"),
                    next_offset=d.get("next_offset"), units_charged=d.get("units_charged"), balance_units=d.get("balance_units"),
                    links=d.get("links"), tables=d.get("tables"), blocked=d.get("blocked"), error=d.get("error"),
-                   note=d.get("note") or d.get("pages_note"), raw=d)
+                   note=d.get("note") or d.get("pages_note"), raw=d, passages=(d.get("find") or {}).get("passages"))
 
     @property
     def problem(self) -> Optional[str]:
@@ -123,11 +124,13 @@ class Client:
     # ---- reading ----
     def read(self, url: str, *, render: str = "auto", max_chars: Optional[int] = None, offset: Optional[int] = None,
              pages: Optional[str] = None, extract: Optional[list] = None, include_images: Optional[bool] = None,
-             wait_ms: Optional[int] = None) -> Page:
-        """Read one page. ``pages`` (PDFs): "3-7". ``extract``: ["links", "tables"]. Long pages come in parts:
+             wait_ms: Optional[int] = None, find: Optional[str] = None) -> Page:
+        """Read one page. ``pages`` (PDFs): "3-7". ``extract``: ["links", "tables"]. ``find``: a word or a
+        short phrase; you get only the passages that hold it (``page.passages`` has their positions). Long pages come in parts:
         pass ``page.next_offset`` as ``offset`` (parts of a page read in the last 10 minutes are free)."""
         opts = {k: v for k, v in {"render": render, "max_chars": max_chars, "offset": offset, "pages": pages,
-                                  "extract": extract, "include_images": include_images, "wait_ms": wait_ms}.items() if v is not None}
+                                  "extract": extract, "include_images": include_images, "wait_ms": wait_ms,
+                                  "find": find}.items() if v is not None}
         if self.api_key:
             return Page.from_json(url, self._keyed("POST", "/v1/read", {"url": url, **opts}, allow_page_errors=True))
         q = {"url": url, "format": "json", **{k: (",".join(v) if isinstance(v, list) else str(v).lower() if isinstance(v, bool) else v) for k, v in opts.items()}}
@@ -149,7 +152,7 @@ class Client:
             if not page.ok:
                 break
             parts.append(page.markdown)
-        first.markdown = "".join(parts)
+        first.markdown = ("\n\n" if kwargs.get("find") else "").join(parts)
         first.next_offset = None
         return first
 

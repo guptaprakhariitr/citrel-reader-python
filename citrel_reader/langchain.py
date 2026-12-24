@@ -8,12 +8,12 @@
 """
 from __future__ import annotations
 
-from typing import Iterable, Iterator, Optional
+from typing import Iterable, Iterator, Optional, Type
 
 from langchain_core.document_loaders import BaseLoader
 from langchain_core.documents import Document
 from langchain_core.tools import BaseTool
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from . import Client, Page
 
@@ -42,19 +42,28 @@ class CitrelReaderLoader(BaseLoader):
                 yield _doc(p)
 
 
+class ReadWebPageInput(BaseModel):
+    """What the model may pass to the tool."""
+
+    url: str = Field(description="The address of the page, PDF or feed.")
+    find: Optional[str] = Field(default=None, description="Optional: a word or a short phrase. You get only the passages that hold it. Good for long PDFs.")
+    offset: int = Field(default=0, description="Optional: read on in a long page from this character.")
+
+
 class CitrelReaderTool(BaseTool):
     """Read one public web page, PDF or JavaScript app and return clean markdown."""
 
     name: str = "read_web_page"
-    description: str = ("Read a public web page, PDF or JavaScript app and get its text as markdown. Input: the URL. "
+    description: str = ("Read a public web page, PDF or JavaScript app and get its text as markdown. "
                         "If the page is behind a bot check, login, paywall or robots.txt, you get the reason instead.")
+    args_schema: Type[BaseModel] = ReadWebPageInput
     client: Client = Field(default_factory=Client, exclude=True)
     max_chars: int = 30000
 
     model_config = {"arbitrary_types_allowed": True}
 
-    def _run(self, url: str) -> str:
-        p = self.client.read(url.strip(), max_chars=self.max_chars)
+    def _run(self, url: str, find: Optional[str] = None, offset: int = 0) -> str:
+        p = self.client.read(url.strip(), max_chars=self.max_chars, find=find or None, offset=offset or None)
         if not p.ok:
             reason = p.blocked or p.error or {}
             return f"Could not read {url}: {p.problem}. {reason.get('next_step') or reason.get('message') or ''}".strip()

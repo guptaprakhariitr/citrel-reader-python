@@ -33,6 +33,7 @@ page = c.read("https://example.com")
 print(page.title, page.markdown)
 
 pdf = c.read("https://arxiv.org/pdf/1706.03762", pages="1-2")   # PDFs: only the pages you need
+hits = c.read("https://arxiv.org/pdf/1706.03762", find="label smoothing")   # only the passages with this phrase
 full = c.read_all("https://en.wikipedia.org/wiki/Markdown")     # follows long pages to the end
 info = c.check("https://medium.com/@nodejs/some-post")          # free: readable? cost? wall?
 ```
