@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 import requests
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 __all__ = ["Client", "Page", "CitrelError", "FreeLimitReached", "OutOfCredits", "RateLimited"]
 
 DEFAULT_BASE = "https://reader.citrel.ai"

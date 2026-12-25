@@ -1,6 +1,12 @@
 # citrel-reader
 
-Read any public web page, PDF or JavaScript app as clean markdown, for AI agents and RAG pipelines. No key needed to start.
+<!-- mcp-name: io.github.guptaprakhariitr/web-to-markdown-mcp -->
+
+Read any public web page, PDF or JavaScript app as clean markdown. This package is an **MCP server** for Claude Code, Cursor and other AI agents, and a **Python client** for scripts and RAG pipelines. The first reads each day need no key; after the free trial you pay per use ($1 per 1,000 pages or PDFs), with no subscription.
+
+```bash
+claude mcp add citrel-reader -- uvx citrel-reader
+```
 
 It uses [Citrel Reader](https://reader.citrel.ai), a hosted service made by the owner of this repo. The URLs you read are sent to `reader.citrel.ai`. We don't train on your content ([privacy](https://reader.citrel.ai/privacy)).
 
@@ -23,7 +29,32 @@ pip install "citrel-reader[llamaindex]"   # + LlamaIndex reader
 pip install "citrel-reader[haystack]"     # + Haystack component
 ```
 
-## Use
+## MCP server for Claude Code, Cursor and other clients
+
+You need [uv](https://docs.astral.sh/uv/); Node and a browser are not needed.
+
+Claude Code: `claude mcp add citrel-reader -- uvx citrel-reader`
+
+Cursor (`~/.cursor/mcp.json`), Claude Desktop, Windsurf and Cline use the same block:
+
+```json
+{
+  "mcpServers": {
+    "citrel-reader": { "command": "uvx", "args": ["citrel-reader"] }
+  }
+}
+```
+
+| Tool | What it does |
+|---|---|
+| `read_page` | One URL (page, PDF, Excel, Word or JavaScript app) as markdown. `pages` picks PDF pages, `find` returns only the passages with a phrase |
+| `read_pages` | Up to 5 URLs in one call |
+| `check_url` | Free: can this page be read, and what does it cost? |
+| `get_balance`, `get_account`, `buy_credits` | Units left, usage, and a payment link for a person when the credits are used up |
+
+What it does on your machine: it passes each tool call to `https://reader.citrel.ai/mcp`. When the free reads of the day are used up, it creates a key with a free trial (one call, no email) and saves it in `~/.agent-reader/credentials.json` (mode 600). To use your own key, set `CITREL_READER_API_KEY`. It is not for web search or whole-site crawls.
+
+## Use from Python
 
 ```python
 from citrel_reader import Client
